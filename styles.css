@@ -198,6 +198,30 @@ input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer;
 .layout-info strong { font-size: 13px; color: #f8fafc; }
 .layout-info span { font-size: 11px; color: var(--text-muted); }
 
+.view-switch {
+  display: inline-flex;
+  background: #0b1220;
+  padding: 2px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  gap: 2px;
+}
+.view-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.view-btn:hover { color: #f8fafc; }
+.view-btn.active {
+  background: var(--accent-strong);
+  color: #ffffff;
+}
+
 .legend-strip { display: flex; gap: 10px; flex-wrap: wrap; font-size: 11px; color: var(--text-muted); }
 .leg { display: inline-flex; align-items: center; gap: 4px; }
 .dot { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }

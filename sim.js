@@ -96,6 +96,7 @@
   // ---- Application State ----
   const DEFAULT_STATE = {
     designId: 'D3',
+    viewMode: 'plan', // 'plan' | 'axon'
     pct1BR: 21,
     pct2BR: 58,
     retailSf: 10500,
@@ -254,6 +255,10 @@
   const sctx = siteCanvas.getContext('2d');
 
   function renderSite(res) {
+    if (state.viewMode === 'axon') {
+      renderAxonometric(res);
+      return;
+    }
     const W = siteCanvas.width;
     const H = siteCanvas.height;
     sctx.clearRect(0, 0, W, H);
@@ -406,6 +411,241 @@
     sctx.textAlign = 'left';
     sctx.fillText(`Site: 6.62 ac · Imperv: ${res.impervAc.toFixed(2)} ac`, px + 18, py + ph - 41);
     sctx.fillText(`Stalls: ${res.suppliedStalls} (Req ${res.minParking}–${res.maxParking})`, px + 18, py + ph - 25);
+  }
+
+  // ---- 3D Axonometric (Isometric) Massing Renderer ----
+  function renderAxonometric(res) {
+    const W = siteCanvas.width;
+    const H = siteCanvas.height;
+    sctx.clearRect(0, 0, W, H);
+
+    // Sky-to-horizon backdrop
+    const bg = sctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#0a1426');
+    bg.addColorStop(1, '#111d33');
+    sctx.fillStyle = bg;
+    sctx.fillRect(0, 0, W, H);
+
+    // Isometric projection: u (0..620 West->East), v (0..440 North->South), z (ft height)
+    const iso = (u, v, z = 0) => {
+      const cx = u - 310;
+      const cy = v - 220;
+      return {
+        x: 445 + (cx - cy) * 0.62,
+        y: 238 + (cx + cy) * 0.29 - z * 1.42,
+      };
+    };
+
+    function fillPoly(pts, fill, stroke = null, lw = 1) {
+      sctx.beginPath();
+      pts.forEach((p, i) => (i === 0 ? sctx.moveTo(p.x, p.y) : sctx.lineTo(p.x, p.y)));
+      sctx.closePath();
+      if (fill) {
+        sctx.fillStyle = fill;
+        sctx.fill();
+      }
+      if (stroke) {
+        sctx.strokeStyle = stroke;
+        sctx.lineWidth = lw;
+        sctx.stroke();
+      }
+    }
+
+    // 1. Washington Street (North edge: v = -48..0)
+    fillPoly([iso(-20, -48), iso(640, -48), iso(640, 0), iso(-20, 0)], '#1e293b', '#334155', 1);
+    // Schuylkill River Trail (v = 440..462)
+    fillPoly([iso(-20, 440), iso(640, 440), iso(640, 462), iso(-20, 462)], '#475569', '#64748b', 1);
+    // Schuylkill River (v = 462..545)
+    fillPoly([iso(-40, 462), iso(660, 462), iso(660, 545), iso(-40, 545)], '#0369a1', '#0284c7', 1);
+
+    // 2. 6.62-acre Parcel Base (Green / Floodplain Buffer)
+    fillPoly([iso(0, 0), iso(620, 0), iso(620, 440), iso(0, 440)], '#14532d', '#64748b', 1.5);
+
+    // 3. Paved Internal Loop & Parking Surface
+    const pPad = res.d.id === 'D4' ? 36 : 22;
+    fillPoly(
+      [iso(pPad, 18), iso(620 - pPad, 18), iso(620 - pPad, 422), iso(pPad, 422)],
+      '#263244',
+      '#475569',
+      1
+    );
+
+    // Driveways from Washington Street
+    fillPoly([iso(110, -24), iso(142, -24), iso(142, 22), iso(110, 22)], '#334155');
+    fillPoly([iso(468, -24), iso(500, -24), iso(500, 22), iso(468, 22)], '#334155');
+
+    // Helper: Draw extruded 5-story mixed-use block (14' retail base + 4×11' residential = 58' total)
+    function drawIsoBlock(b) {
+      const { u, v, du, dv, hRetail = 14, hTotal = 58, riverSouth = true, label = '' } = b;
+
+      // Ground drop shadow
+      fillPoly(
+        [iso(u + 18, v - 14), iso(u + du + 18, v - 14), iso(u + du + 18, v + dv - 14), iso(u + 18, v + dv - 14)],
+        'rgba(2, 6, 23, 0.38)'
+      );
+
+      // South Face (+v side, facing Schuylkill River — visible front-left in iso)
+      // Retail Podium (0 -> hRetail)
+      fillPoly(
+        [iso(u, v + dv, 0), iso(u + du, v + dv, 0), iso(u + du, v + dv, hRetail), iso(u, v + dv, hRetail)],
+        '#b45309',
+        '#78350f',
+        0.8
+      );
+      // Residential Floors (hRetail -> hTotal)
+      const southColor = riverSouth ? '#0284c7' : '#475569';
+      fillPoly(
+        [iso(u, v + dv, hRetail), iso(u + du, v + dv, hRetail), iso(u + du, v + dv, hTotal), iso(u, v + dv, hTotal)],
+        southColor,
+        '#0f172a',
+        0.8
+      );
+
+      // East Face (+u side — visible front-right in iso)
+      fillPoly(
+        [iso(u + du, v, 0), iso(u + du, v + dv, 0), iso(u + du, v + dv, hRetail), iso(u + du, v, hRetail)],
+        '#92400e',
+        '#78350f',
+        0.8
+      );
+      fillPoly(
+        [iso(u + du, v, hRetail), iso(u + du, v + dv, hRetail), iso(u + du, v + dv, hTotal), iso(u + du, v, hTotal)],
+        '#334155',
+        '#0f172a',
+        0.8
+      );
+
+      // Horizontal floor slab lines (Floors 2, 3, 4, 5) to make 5-story height unmistakable
+      const floorZs = [14, 25, 36, 47];
+      sctx.strokeStyle = 'rgba(226, 232, 240, 0.45)';
+      sctx.lineWidth = 1;
+      for (const fz of floorZs) {
+        const p1 = iso(u, v + dv, fz);
+        const p2 = iso(u + du, v + dv, fz);
+        const p3 = iso(u + du, v, fz);
+        sctx.beginPath();
+        sctx.moveTo(p1.x, p1.y);
+        sctx.lineTo(p2.x, p2.y);
+        sctx.lineTo(p3.x, p3.y);
+        sctx.stroke();
+      }
+
+      // Roof Plane (z = hTotal)
+      const roofStroke = res.footprintPass ? '#7dd3fc' : '#ef4444';
+      fillPoly(
+        [iso(u, v, hTotal), iso(u + du, v, hTotal), iso(u + du, v + dv, hTotal), iso(u, v + dv, hTotal)],
+        '#64748b',
+        roofStroke,
+        1.8
+      );
+
+      // Small Rooftop Mechanical / Elevator Penthouse (+6 ft)
+      const pu = u + du * 0.35, pv = v + dv * 0.35, pdu = Math.min(34, du * 0.3), pdv = Math.min(26, dv * 0.3);
+      fillPoly(
+        [iso(pu, pv + pdv, hTotal), iso(pu + pdu, pv + pdv, hTotal), iso(pu + pdu, pv + pdv, hTotal + 6), iso(pu, pv + pdv, hTotal + 6)],
+        '#475569'
+      );
+      fillPoly(
+        [iso(pu + pdu, pv, hTotal), iso(pu + pdu, pv + pdv, hTotal), iso(pu + pdu, pv + pdv, hTotal + 6), iso(pu + pdu, pv, hTotal + 6)],
+        '#334155'
+      );
+      fillPoly(
+        [iso(pu, pv, hTotal + 6), iso(pu + pdu, pv, hTotal + 6), iso(pu + pdu, pv + pdv, hTotal + 6), iso(pu, pv + pdv, hTotal + 6)],
+        '#94a3b8'
+      );
+
+      if (label) {
+        const c = iso(u + du / 2, v + dv / 2, hTotal + 8);
+        sctx.fillStyle = '#f8fafc';
+        sctx.font = 'bold 10.5px system-ui, sans-serif';
+        sctx.textAlign = 'center';
+        sctx.fillText(label, c.x, c.y);
+      }
+    }
+
+    // 4. Define 3D Massing Blocks per Design Alternative (sorted back-to-front by u+v)
+    let blocks = [];
+    if (res.d.id === 'D1') {
+      blocks = [
+        { u: 110, v: 90, du: 72, dv: 165, riverSouth: false, label: 'West Wing' },
+        { u: 438, v: 90, du: 72, dv: 165, riverSouth: false, label: 'East Wing' },
+        { u: 110, v: 255, du: 400, dv: 88, riverSouth: true, label: 'Design #1 · 5 Stories (58 ft) · 48,200 sf' },
+      ];
+    } else if (res.d.id === 'D2') {
+      // Courtyard green patch
+      fillPoly([iso(185, 115), iso(435, 115), iso(435, 250), iso(185, 250)], '#15803d');
+      blocks = [
+        { u: 100, v: 95, du: 68, dv: 160, riverSouth: false, label: 'West' },
+        { u: 452, v: 95, du: 68, dv: 160, riverSouth: false, label: 'East' },
+        { u: 100, v: 255, du: 420, dv: 82, riverSouth: true, label: 'Design #2 · 5 Stories (58 ft) · 46,500 sf' },
+      ];
+    } else if (res.d.id === 'D3') {
+      blocks = [
+        { u: 85, v: 88, du: 195, dv: 68, riverSouth: false, label: 'Bldg 1 (24,431 sf)' },
+        { u: 85, v: 156, du: 68, dv: 155, riverSouth: true, label: '' },
+        { u: 467, v: 92, du: 68, dv: 155, riverSouth: false, label: '' },
+        { u: 340, v: 247, du: 195, dv: 68, riverSouth: true, label: 'Bldg 2 (24,431 sf)' },
+      ];
+    } else {
+      // Central green spine
+      fillPoly([iso(286, 80), iso(334, 80), iso(334, 375), iso(286, 375)], '#15803d');
+      blocks = [
+        { u: 76, v: 168, du: 204, dv: 116, riverSouth: true, label: 'Bldg 1 (23,800 sf)' },
+        { u: 340, v: 168, du: 204, dv: 116, riverSouth: true, label: 'Bldg 2 (23,800 sf)' },
+      ];
+    }
+
+    blocks.sort((a, b) => (a.u + a.du / 2 + a.v + a.dv / 2) - (b.u + b.du / 2 + b.v + b.dv / 2));
+    blocks.forEach(drawIsoBlock);
+
+    // 5. Isometric Context Labels
+    const lblWash = iso(240, -24, 0);
+    sctx.fillStyle = '#cbd5e1';
+    sctx.font = 'bold 10px system-ui, sans-serif';
+    sctx.textAlign = 'center';
+    sctx.fillText('WASHINGTON STREET', lblWash.x, lblWash.y);
+
+    const lblRiv = iso(310, 505, 0);
+    sctx.fillStyle = '#e0f2fe';
+    sctx.font = 'bold 11px system-ui, sans-serif';
+    sctx.fillText('SCHUYLKILL RIVER (FEMA ZONE AE)', lblRiv.x, lblRiv.y);
+
+    // 6. Vertical Height Scale Legend (Right Side)
+    const hx = W - 152, hy = 30;
+    sctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+    sctx.fillRect(hx, hy, 138, 114);
+    sctx.strokeStyle = '#334155';
+    sctx.strokeRect(hx, hy, 138, 114);
+    sctx.fillStyle = '#f8fafc';
+    sctx.font = 'bold 10.5px system-ui, sans-serif';
+    sctx.textAlign = 'left';
+    sctx.fillText('BUILDING HEIGHT', hx + 10, hy + 18);
+
+    // Mini elevation bar
+    sctx.fillStyle = '#b45309';
+    sctx.fillRect(hx + 12, hy + 82, 14, 18); // 1st floor retail
+    sctx.fillStyle = '#0284c7';
+    sctx.fillRect(hx + 12, hy + 30, 14, 52); // Floors 2-5 res
+    sctx.strokeStyle = '#cbd5e1';
+    sctx.strokeRect(hx + 12, hy + 30, 14, 70);
+
+    sctx.fillStyle = '#cbd5e1';
+    sctx.font = '10px monospace';
+    sctx.fillText('58 ft · Roof (5F)', hx + 33, hy + 38);
+    sctx.fillText('Flrs 2–5: Res.', hx + 33, hy + 58);
+    sctx.fillText('14 ft · Retail', hx + 33, hy + 86);
+    sctx.fillText('0 ft · Grade', hx + 33, hy + 101);
+
+    // Site summary pill (bottom-left)
+    sctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+    sctx.fillRect(14, H - 52, 230, 38);
+    sctx.strokeStyle = '#334155';
+    sctx.strokeRect(14, H - 52, 230, 38);
+    sctx.fillStyle = '#e2e8f0';
+    sctx.font = 'bold 10px monospace';
+    sctx.textAlign = 'left';
+    sctx.fillText(`3D Axonometric · 5 Stories (~58 ft)`, 22, H - 36);
+    sctx.fillText(`TDO-1 Max Height: 5 Stories (PASS)`, 22, H - 21);
   }
 
   // ---- 15-Year Cumulative Equity Cash Flow Chart Renderer ----
@@ -643,6 +883,16 @@
         btn.classList.add('active');
         btn.setAttribute('aria-selected', 'true');
         state.designId = btn.dataset.design;
+        refresh();
+      });
+    });
+
+    // 2D Plan / 3D Axonometric view switch
+    document.querySelectorAll('#viewSwitch .view-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#viewSwitch .view-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.viewMode = btn.dataset.view;
         refresh();
       });
     });

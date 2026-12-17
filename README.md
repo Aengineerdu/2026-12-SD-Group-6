@@ -16,7 +16,9 @@ Built to support **Drexel University SD CAEE-6** students in exploring quantitat
   - **Design #3 — Two Identical L-Shaped Buildings (HG6 Baseline):** Two 24,431 sf footprints (**passes** TDO-1), 112 units, 10,500 sf retail, 150 stalls, $69.8M CapEx, ~1.06× DSCR.
   - **Design #4 — Transit-Optimized Value-Engineered Twin:** River-angled twin buildings (2 × 23,800 sf, 74% river views) with value-engineered core (-6.5% CapEx) and reduced impervious footprint.
 - **Interactive Tweaks & Visualizations:**
-  - Scaled 2D site & massing canvas (Washington Street, Schuylkill River Trail, Schuylkill River / FEMA Zone AE) plus a live **15-Year Cumulative Equity Cash Flow** chart against the 5–10 year client payback target.
+  - **2D Plan / 3D Axonometric View Toggle:** Switch between scaled 2D site plan and extruded 3D isometric 5-story (~58 ft) massing showing the 14' retail podium, 4 residential floors, riverfront glazing, rooftop penthouses, and height scale.
+  - **1.0 km × 1.0 km Topographic Site Map** on the Welcome page (`index.html`) showing 0.5 km on each side of 601 Washington Street (`40.0726°N, 75.2980°W`) with NAVD88 elevation contours, Schuylkill River, I-76, SEPTA Regional Rail, toggleable FEMA Zone AE floodplain, and 0.5 km radius ring.
+  - Live **15-Year Cumulative Equity Cash Flow** chart against the 5–10 year client payback target.
   - Adjust 1BR/2BR/3BR unit mix, 1st-floor retail area, residential/commercial occupancy, riverfront rent premium, paid parking/amenity revenue, construction cost adjustment, 30-year debt interest rate, LTV, and O&M ratio.
 - **All-Design Benchmark Matrix & CSV Export:**
   - Side-by-side comparison of all 4 designs on Zoning Compliance, Unit Count, CapEx, NOI, DSCR (≥1.25× bankability), Simple & Equity Payback, Cash-on-Cash Return, PADEP PCSM Stormwater Volume, and Stakeholder-Weighted Score.
