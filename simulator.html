@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>601 Washington Street — Mixed-Use Massing &amp; Financial Pro Forma Simulator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-badge">CAEE-6</div>
+        <div>
+          <h1>601 Washington Street — Mixed-Use Massing &amp; Pro Forma Simulator</h1>
+          <p class="subtitle">Student Project Concept (Not Reality) · 6.62 Acres · Whitemarsh TDO-1 · FEMA Zone AE</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="layout-tabs" role="tablist" aria-label="Building Massing Alternatives">
+          <button class="tab-btn" data-design="D1" role="tab" aria-selected="false">
+            <span class="tab-tag">1</span> Single U-Bldg
+          </button>
+          <button class="tab-btn" data-design="D2" role="tab" aria-selected="false">
+            <span class="tab-tag">2</span> Open Courtyard
+          </button>
+          <button class="tab-btn active" data-design="D3" role="tab" aria-selected="true">
+            <span class="tab-tag">3</span> Twin L (HG6)
+          </button>
+          <button class="tab-btn tab-opt" data-design="D4" role="tab" aria-selected="false">
+            <span class="tab-tag">4</span> Transit-Opt Twin
+          </button>
+        </div>
+
+        <nav class="top-links">
+          <button id="btnOpenCompare" class="btn btn-accent">Compare All 4 Designs</button>
+          <a href="index.html" class="btn btn-ghost">Welcome</a>
+          <a href="methodology.html" class="btn btn-ghost">Methodology</a>
+          <a href="credits.html" class="btn btn-ghost">Credits</a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main 3-Column Workspace -->
+    <main class="workspace">
+      <!-- Left Controls -->
+      <aside class="sidebar">
+        <section class="panel-section">
+          <div class="section-header">
+            <h2>1. Program &amp; Unit Mix</h2>
+            <button id="btnReset" class="btn-mini">Reset</button>
+          </div>
+
+          <div class="control-group">
+            <div class="label-row">
+              <label for="rng1BR">1-Bedroom Share (900 sf)</label>
+              <span id="val1BR" class="val-badge">21%</span>
+            </div>
+            <input type="range" id="rng1BR" min="5" max="60" step="1" value="21" />
+          </div>
+
+          <div class="control-group">
+            <div class="label-row">
+              <label for="rng2BR">2-Bedroom Share (1,200 sf)</label>
+              <span id="val2BR" class="val-badge">58%</span>
+            </div>
+            <input type="range" id="rng2BR" min="20" max="75" step="1" value="58" />
+          </div>
+
+          <div class="control-group">
+            <div class="label-row">
+              <label>3-Bedroom Share (1,500 sf)</label>
+              <span id="val3BR" class="val-badge">21%</span>
+            </div>
+            <div class="range-caption">Auto-balanced to 100% of net residential floor area</div>
+          </div>
+
+          <div class="control-group">
+            <div class="label-row">
+              <label for="rngRetail">1st-Floor Commercial Retail</label>
+              <span id="valRetail" class="val-badge">10,500 sf</span>
+            </div>
+            <input type="range" id="rngRetail" min="6000" max="18000" step="500" value="10500" />
+            <div class="range-caption">Requires 3 stalls / 1,000 sf (§116-320)</div>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-header">
+            <h2>2. Market &amp; Revenue</h2>
+          </div>
+
+          <div class="control-group">
+            <div class="label-row">
+              <label for="rngResOcc">Residential Occupancy</label>
+              <span id="valResOcc" class="val-badge">91.5%</span>
+            </div>
+            <input type="range" id="rngResOcc" min="75" max="96" step="0.5" value="91.5" />
+            <div class="range-caption">Target: 90–93% · Baseline min: 75%</div>
+          </div>
+
+          <div class="control-group">
+            <div class="label-row">
+              <label for="rngCommOcc">Commercial Occupancy</label>
+              <span id="valCommOcc" class="val-badge">87.5%</span>
+            </div>
+            <input type="range" id="rngCommOcc" min="65" max="95" step="2.5" value="87.5" />
+          </div>
+
+          <div class="control-group">
+            <div class="label-row">
+              <label for="rngRiverPrem">Riverfront View Rent Premium</label>
+              <span id="valRiverPrem" class="val-badge">+10%</span>
+            </div>
+            <input type="range" id="rngRiverPrem" min="0" max="20" step="1" value="10" />
+          </div>
+
+          <div class="control-group">
+            <div class="label-row">
+              <label for="rngAmenity">Paid Parking &amp; Amenity Fee</label>
+              <span id="valAmenity" class="val-badge">$0/u/mo</span>
+            </div>
+            <input type="range" id="rngAmenity" min="0" max="250" step="25" value="0" />
+            <div class="range-caption">Tests HG6 Section E3.8 ancillary revenue upside</div>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-header">
+            <h2>3. Capital &amp; Financing</h2>
+          </div>
+
+          <div class="control-group">
+            <div class="label-row">
+              <label for="rngCapexAdj">Construction Cost Adjustment</label>
+              <span id="valCapexAdj" class="val-badge">0%</span>
+            </div>
+            <input type="range" id="rngCapexAdj" min="-15" max="15" step="1" value="0" />
+            <div class="range-caption">+7.5% tests HG6's $75M contingency case</div>
+          </div>
+
+          <div class="control-group">
+            <div class="label-row">
+              <label for="rngRate">Debt Interest Rate (30-yr)</label>
+              <span id="valRate" class="val-badge">6.25%</span>
+            </div>
+            <input type="range" id="rngRate" min="4.50" max="8.00" step="0.25" value="6.25" />
+          </div>
+
+          <div class="control-group">
+            <div class="label-row">
+              <label for="rngLtv">Debt Share (LTV)</label>
+              <span id="valLtv" class="val-badge">65%</span>
+            </div>
+            <input type="range" id="rngLtv" min="50" max="75" step="5" value="65" />
+          </div>
+
+          <div class="control-group">
+            <div class="label-row">
+              <label for="rngOm">Operating Expense Ratio (O&amp;M)</label>
+              <span id="valOm" class="val-badge">37.5%</span>
+            </div>
+            <input type="range" id="rngOm" min="32" max="45" step="0.5" value="37.5" />
+          </div>
+        </section>
+      </aside>
+
+      <!-- Center Visual Stage (Site Massing + Cash Flow Chart) -->
+      <section class="canvas-stage">
+        <div class="stage-toolbar">
+          <div class="layout-info">
+            <strong id="lblDesignName">Design #3 — Two Identical L-Shaped Buildings (HG6 Baseline)</strong>
+            <span id="lblDesignDesc">2 × 24,431 sf footprints · Passes 30,000 sf TDO-1 limit · 64% riverfront view share</span>
+          </div>
+          <div class="legend-strip">
+            <span class="leg"><i class="dot dot-river"></i>River-View Units (+Prem)</span>
+            <span class="leg"><i class="dot dot-inland"></i>Inland Units</span>
+            <span class="leg"><i class="dot dot-retail"></i>1st-Flr Retail</span>
+            <span class="leg"><i class="dot dot-park"></i>Parking Loop</span>
+            <span class="leg"><i class="dot dot-green"></i>Green / Flood Buffer</span>
+          </div>
+        </div>
+
+        <div class="visual-split">
+          <div class="canvas-box">
+            <canvas id="siteCanvas" width="900" height="430"></canvas>
+            <div id="zoningFlag" class="zoning-flag hidden"></div>
+          </div>
+          <div class="chart-box">
+            <div class="chart-header">
+              <span>15-Year Cumulative Equity Cash Flow &amp; Payback Horizon (Client Target: 5–10 yrs)</span>
+              <span id="chartNote" class="mono">DSCR: --</span>
+            </div>
+            <canvas id="chartCanvas" width="900" height="210"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Live Telemetry -->
+      <aside class="telemetry">
+        <section class="panel-section">
+          <div class="section-header">
+            <h2>Key Financial &amp; Zoning KPIs</h2>
+            <span id="overallScore" class="grade-pill">Score: --</span>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">DSCR (Bankable ≥1.25×)</div>
+              <div class="kpi-value" id="kpiDscr">--</div>
+              <div class="kpi-sub" id="kpiDscrSub">--</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Equity Payback</div>
+              <div class="kpi-value" id="kpiEqPayback">--</div>
+              <div class="kpi-sub" id="kpiSimplePayback">Simple: --</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Total Capital Cost</div>
+              <div class="kpi-value" id="kpiCapex">--</div>
+              <div class="kpi-sub" id="kpiEquity">Equity: --</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Annual NOI</div>
+              <div class="kpi-value" id="kpiNoi">--</div>
+              <div class="kpi-sub" id="kpiDebt">Debt Svc: --</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <h2>Zoning, Program &amp; Site Checks</h2>
+          <dl class="metric-list">
+            <div class="metric-row">
+              <dt>TDO-1 Max Footprint (≤30,000 sf)</dt>
+              <dd id="mFootprint" class="badge-pass">--</dd>
+            </div>
+            <div class="metric-row">
+              <dt>Parking Window (100–110% Min)</dt>
+              <dd id="mParking" class="badge-pass">--</dd>
+            </div>
+            <div class="metric-row">
+              <dt>Total Units / Bedrooms</dt>
+              <dd id="mUnits">--</dd>
+            </div>
+            <div class="metric-row">
+              <dt>Riverfront View Units</dt>
+              <dd id="mRiver">--</dd>
+            </div>
+            <div class="metric-row">
+              <dt>Gross Building Area (5 Stories)</dt>
+              <dd id="mGba">--</dd>
+            </div>
+            <div class="metric-row">
+              <dt>Effective Gross Income (EGI)</dt>
+              <dd id="mEgi">--</dd>
+            </div>
+            <div class="metric-row">
+              <dt>Cash-on-Cash Return (Yr 1)</dt>
+              <dd id="mCoc">--</dd>
+            </div>
+            <div class="metric-row">
+              <dt>Est. Stormwater Vol. to Manage</dt>
+              <dd id="mStorm">--</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="panel-section">
+          <h2>Stakeholder Priority Weights</h2>
+          <div class="weight-row">
+            <label for="wFinance">Finance / DSCR</label>
+            <input type="range" id="wFinance" min="0" max="10" value="8" />
+            <span id="vwFinance" class="mono">8</span>
+          </div>
+          <div class="weight-row">
+            <label for="wZoning">Zoning Compliance</label>
+            <input type="range" id="wZoning" min="0" max="10" value="9" />
+            <span id="vwZoning" class="mono">9</span>
+          </div>
+          <div class="weight-row">
+            <label for="wViews">River Views / Units</label>
+            <input type="range" id="wViews" min="0" max="10" value="6" />
+            <span id="vwViews" class="mono">6</span>
+          </div>
+          <div class="weight-row">
+            <label for="wGreen">Green / Stormwater</label>
+            <input type="range" id="wGreen" min="0" max="10" value="5" />
+            <span id="vwGreen" class="mono">5</span>
+          </div>
+        </section>
+
+        <section class="panel-section callout-box">
+          <h3>Student Exploration Prompt</h3>
+          <p id="studentPrompt">
+            HG6's baseline Design #3 starts at a tight <strong>1.06× DSCR</strong>. Test how combining Paid Parking/Amenities
+            ($125/u/mo), shifting toward 1BR/2BR transit units, or reducing CapEx by 5% affects bankability (≥1.25× DSCR).
+          </p>
+        </section>
+      </aside>
+    </main>
+
+    <!-- Tier 1 Compact Attribution Footer -->
+    <footer class="site-footer">
+      <span>
+        Concept &amp; Faculty Direction: <strong>Drexel University SD CAEE-6 (Faculty Consultant)</strong>
+        · Simulation Modeling, UI &amp; Code: Google Antigravity (Gemini 4 Neon)
+        · License: MIT License (GitHub repo pending)
+        · <a href="index.html">Welcome</a>
+        · <a href="methodology.html">Methodology &amp; Validation</a>
+        · <a href="credits.html">Credits &amp; Provenance</a>
+      </span>
+    </footer>
+  </div>
+
+  <!-- Compare All 4 Designs Modal -->
+  <div id="compareModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="compareTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="compareTitle">All-Design Massing &amp; Pro Forma Comparison Matrix</h2>
+          <p class="modal-sub">Evaluates all 4 building configurations under your current unit mix, market, and financing assumptions.</p>
+        </div>
+        <div class="modal-actions">
+          <button id="btnExportCsv" class="btn btn-secondary">Export CSV</button>
+          <button id="btnCloseCompare" class="btn btn-primary">Close</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="table-scroll">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>Evaluation Criterion</th>
+                <th>Design #1<br /><small>Single U-Building</small></th>
+                <th>Design #2<br /><small>Open Courtyard</small></th>
+                <th>Design #3<br /><small>Twin L (HG6)</small></th>
+                <th>Design #4<br /><small>Transit-Opt Twin</small></th>
+              </tr>
+            </thead>
+            <tbody id="compareTbody"></tbody>
+          </table>
+        </div>
+        <div class="compare-notes" id="compareSummary"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="sim.js"></script>
+</body>
+</html>

@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Methodology, Validation &amp; Extensions — 601 Washington Street Lab (CAEE-6)</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --navy: #07294d;
+      --green-bg: #f0fdf4;
+      --green-text: #166534;
+      --amber-bg: #fffbeb;
+      --amber-text: #92400e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      line-height: 1.65;
+      font-size: 15px;
+    }
+    header {
+      background: var(--navy);
+      color: #ffffff;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-bottom: 3px solid #ffc600;
+    }
+    header h1 { font-size: 18px; font-weight: 700; }
+    header p { font-size: 12.5px; color: #cbd5e1; }
+    nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    nav a {
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.22);
+    }
+    nav a:hover { background: rgba(255,255,255,0.12); color: #ffffff; }
+    nav a.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+
+    .toc-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px;
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      justify-content: center;
+      font-size: 13px;
+    }
+    .toc-bar a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    .toc-bar a:hover { text-decoration: underline; }
+
+    main { max-width: 960px; margin: 0 auto; padding: 32px 24px 52px; }
+    section { margin-bottom: 36px; padding-bottom: 28px; border-bottom: 1px solid var(--border); }
+    section:last-of-type { border-bottom: none; }
+    h2 { font-size: 21px; color: var(--navy); margin-bottom: 12px; }
+    h3 { font-size: 16px; color: #1e293b; margin: 18px 0 8px; }
+    p { margin-bottom: 10px; color: #1e293b; }
+    ul, ol { margin: 8px 0 14px 24px; color: #1e293b; }
+    li { margin-bottom: 7px; }
+
+    .formula-box {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      padding: 12px 16px;
+      margin: 10px 0 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      color: #0f172a;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0 16px; font-size: 13.5px; }
+    th, td { text-align: left; padding: 9px 11px; border: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--surface); font-weight: 700; color: var(--navy); }
+    .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 99px; white-space: nowrap; }
+    .badge-high { background: var(--green-bg); color: var(--green-text); border: 1px solid #bbf7d0; }
+    .badge-med { background: var(--amber-bg); color: var(--amber-text); border: 1px solid #fde68a; }
+    .ref-list { list-style: decimal; margin-left: 22px; font-size: 14px; }
+    .ref-list li { margin-bottom: 9px; padding-left: 4px; }
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 16px 24px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Calculation Methodology, Validation &amp; Future Extensions</h1>
+      <p>601 Washington Street Mixed-Use Massing &amp; Financial Pro Forma Lab (Conshohocken / Whitemarsh Twp, PA)</p>
+    </div>
+    <nav>
+      <a href="index.html">Welcome</a>
+      <a href="simulator.html">Simulator</a>
+      <a href="methodology.html" class="active">Methodology &amp; Validation</a>
+      <a href="credits.html">Credits &amp; Provenance</a>
+    </nav>
+  </header>
+
+  <div class="toc-bar">
+    <a href="#calculations">1. Simulation Calculations</a>
+    <a href="#references">2. Source Publications</a>
+    <a href="#validation">3. Validation Protocol</a>
+    <a href="#extensions">4. Potential Future Extensions</a>
+  </div>
+
+  <main>
+    <section id="calculations">
+      <h2>1. How the Simulation Calculations Are Achieved</h2>
+      <p>
+        All metrics in <code>sim.js</code> are computed deterministically from each building alternative's physical
+        footprint, unit-mix allocation, Whitemarsh Township TDO-1 zoning rules, PADEP PCSM runoff parameters, and
+        standard commercial real estate underwriting equations.
+      </p>
+
+      <h3>1.1 Building Massing, Unit Count &amp; Whitemarsh TDO-1 Zoning Checks</h3>
+      <ul>
+        <li>
+          <strong>Single-Building Footprint Limit:</strong> Whitemarsh Township TDO-1 caps any single multi-use
+          residential building footprint at <code>30,000 sq ft</code>. Designs #1 (<code>48,200 sf</code>) and #2
+          (<code>46,500 sf</code>) fail this cap without a variance; Designs #3 (<code>2 × 24,431 sf</code>) and #4
+          (<code>2 × 23,800 sf</code>) pass by splitting the program into two five-story buildings.
+        </li>
+        <li>
+          <strong>Unit Count from Net Residential Area:</strong> Given user-selected 1BR (900 sf), 2BR (1,200 sf),
+          and 3BR (1,500 sf) shares normalized to 100%, total units equal <code>round(NetResSF / AvgUnitSF)</code>.
+          At HG6's default mix (21% / 58% / 21%) on Design #3 (<code>134,400 sf</code> net residential across 4 floors),
+          this reproduces HG6's <strong>112 residential units</strong>.
+        </li>
+        <li>
+          <strong>Off-Street Parking Window (§116-320):</strong> Minimum required parking is
+          <code>1.0 stall/unit + ceil(3 × RetailSF / 1,000)</code> (112 + 32 = <strong>144 stalls</strong> at baseline),
+          and Whitemarsh caps maximum parking at <code>110%</code> of minimum (<strong>158 stalls</strong>) unless a
+          separate parking demand study is approved.
+        </li>
+      </ul>
+
+      <h3>1.2 Revenue, Operating Expenses, NOI &amp; Debt Service</h3>
+      <div class="formula-box">premMult       = 1 + (RiverViewFrac × RiverPremPct / 100)
+GrossResRev    = (N_1BR × $2,780 + N_2BR × $3,675 + N_3BR × $4,410) × 12 × premMult
+GrossCommRev   = RetailSF × $38 / sf / yr
+GrossAmenity   = TotalUnits × AmenityFee_per_unit_mo × 12
+
+EGI            = GrossResRev × ResOcc + GrossCommRev × CommOcc + GrossAmenity × ResOcc
+Annual_OM      = EGI × (OM_Ratio / 100)            [HG6 baseline: 37.5%]
+Annual_NOI     = EGI − Annual_OM
+
+TotalCapEx     = ($69.8M × CostMultiplier × (1 + CapexAdj%)) + (RetailSF − 10,500) × $110
+Debt           = TotalCapEx × LTV                  [HG6 baseline: 65%]
+Equity         = TotalCapEx − Debt                 [HG6 baseline: 35%]
+AnnualDebtSvc  = 12 × Debt × [ r(1+r)^360 / ((1+r)^360 − 1) ]   where r = Rate / 12</div>
+
+      <h3>1.3 Bankability (DSCR), Payback &amp; 15-Year Cumulative Cash Flow</h3>
+      <div class="formula-box">DSCR               = Annual_NOI / AnnualDebtSvc     [Typical lender minimum: ≥ 1.25×]
+AnnualCashFlow     = Annual_NOI − AnnualDebtSvc
+CashOnCashReturn   = (AnnualCashFlow / Equity) × 100%
+SimplePayback_yr   = TotalCapEx / Annual_NOI
+EquityPayback_yr   = Equity / (AnnualCashFlow + 0.0185 × Debt)   [includes yr 1–10 principal paydown]
+
+CumulativeCF(t)    = −Equity + Σ_{k=1..t} [ Annual_NOI × (1.022)^(k−1) − AnnualDebtSvc ]</div>
+
+      <h3>1.4 Coupled Stormwater Volume Scaling (PADEP PCSM)</h3>
+      <p>
+        From HG6 Figure D-3 (PADEP PCSM Spreadsheet, 6.62 acres, HSG C, NOAA Atlas 14 2-yr/24-hr = <code>3.28 in</code>),
+        pre-development runoff is <code>27,397 cf</code>, post-development impervious runoff is
+        <code>11,061 cf/acre</code>, and meadow runoff is <code>3,363 cf/acre</code>. Varying building footprint and
+        parking count dynamically updates impervious acreage and net stormwater volume to manage:
+      </p>
+      <div class="formula-box">NetStormVolume_cf = (ImpervAcres × 11,061 + (6.62 − ImpervAcres) × 3,363) − 27,397
+[At Design #3 baseline 5.18 ac impervious → 34,744 cf exact match to Fig. D-3]</div>
+    </section>
+
+    <section id="references">
+      <h2>2. Source Publications &amp; Engineering Standards</h2>
+      <ol class="ref-list">
+        <li>
+          <strong>HG6 Consultants (2026).</strong> <em>601 Washington Street Mixed-Use Development: Fall Senior Design Proposal</em>.
+          Drexel University Civil, Architectural &amp; Environmental Engineering Senior Design Group 6. <em>(Source for 6.62-acre
+          site, Designs #1–#3 in Table E3.4-1, apartment dimensions &amp; rents in Section E3.7/Table E4.3.2-1, $69.8M capital
+          estimate in Table E5.1-1, 65% LTV / 6.25% / 30-yr financing, 1.06× DSCR, and Figure D-3 PADEP PCSM volume.)</em>
+        </li>
+        <li>
+          <strong>Whitemarsh Township, PA Municipal Code.</strong> Zoning Ordinance Article XL (<em>Spring Mill Mixed Use</em>),
+          Article XLI (<em>Transit-Friendly Design Overlay TDO-1</em>, 30,000 sf max single footprint &amp; 5-story cap),
+          §116-320 (<em>Off-Street Parking Requirements &amp; 110% Maximum</em>), and SALDO §105-38. Available via eCode360.
+        </li>
+        <li>
+          <strong>Pennsylvania Department of Environmental Protection (PA DEP).</strong> <em>Post-Construction Stormwater
+          Management (PCSM) Spreadsheet v2.2</em>, Chapter 102 (Erosion &amp; Sediment Control), and Chapter 105 (Floodplain
+          Encroachments in FEMA Zone AE).
+        </li>
+        <li>
+          <strong>Gordian / RSMeans.</strong> <em>Apartment, 4–7 Story: Commercial Construction Costs per Square Foot</em>.
+          <em>(Basis for HG6's $225/sf structure/envelope/fit-out benchmark.)</em>
+        </li>
+        <li>
+          <strong>Conshohocken / Montgomery County Market Comparables (2026).</strong> Matson Mill residential rents and
+          CityFeet Conshohocken retail lease listings cited in HG6 References.
+        </li>
+        <li>
+          <strong>Urban Land Institute (ULI) / CCIM Institute.</strong> <em>Multifamily Real Estate Underwriting &amp;
+          Commercial Debt Service Coverage Ratio (DSCR ≥ 1.25×) Standards</em>.
+        </li>
+      </ol>
+    </section>
+
+    <section id="validation">
+      <h2>3. How These Simulations Can Be Validated</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Validation Method</th>
+            <th>What It Tests</th>
+            <th>Practical Procedure for Students</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Market &amp; Lender Underwriting Audit</strong></td>
+            <td>Rent comps, riverfront premium (+10%), O&amp;M ratio (37.5%), and lender DSCR requirements.</td>
+            <td>
+              Verify current Conshohocken riverfront rents (e.g., Matson Mill, Courts at Spring Mill, Riverwalk) and
+              interview a local commercial real estate lender or broker on current 30-yr multifamily debt rates, LTV caps
+              (often 60–65% with ≥1.25× DSCR), and FEMA Zone AE flood-insurance costs (which can raise O&amp;M above 37.5%).
+            </td>
+          </tr>
+          <tr>
+            <td><strong>2. Independent Spreadsheet Pro Forma Cross-Check</strong></td>
+            <td>Exact reproduction of EGI, NOI, PMT debt service, DSCR, IRR, and equity payback.</td>
+            <td>
+              Build a 10-year discounted cash flow (DCF) spreadsheet in Excel including construction draw interest,
+              12–18 month lease-up vacancy ramp, and property tax reassessment, and compare against this simulator's
+              stabilized Year-1 CSV export.
+            </td>
+          </tr>
+          <tr>
+            <td><strong>3. CAD / Civil 3D Zoning &amp; Site Audit</strong></td>
+            <td>Exact single-building footprint, 144–158 stall count, 25'/50' truck turning radii, and impervious area.</td>
+            <td>
+              Measure building footprints and net leasable efficiency (typically 80–85% of GFA) in AutoCAD/Revit on the
+              Montgomery County parcel boundary, and verify exact impervious acreage inside the PADEP PCSM spreadsheet.
+            </td>
+          </tr>
+          <tr>
+            <td><strong>4. Sensitivity &amp; Extreme-Value Verification</strong></td>
+            <td>Model monotonicity and breakpoint discovery.</td>
+            <td>
+              Sweep Residential Occupancy from 75% to 96%, Debt Rate from 4.5% to 8.0%, and CapEx from −15% to +15%
+              to find the exact breakeven boundary where DSCR crosses 1.00× and 1.25×.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="extensions">
+      <h2>4. Potential Future Extensions to Increase Utility</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Proposed Extension</th>
+            <th>Feasibility</th>
+            <th>Engineering &amp; Pedagogical Value</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>FEMA Zone AE Flood Insurance &amp; Dry/Wet Floodproofing Cost</strong></td>
+            <td><span class="badge badge-high">High</span></td>
+            <td>Adds explicit NFIP/private flood-insurance premiums and 1st-floor floodproofing CapEx to show how floodplain siting directly pressures O&amp;M and DSCR.</td>
+          </tr>
+          <tr>
+            <td><strong>Structured Podium Parking vs. Surface Parking Toggle</strong></td>
+            <td><span class="badge badge-high">High</span></td>
+            <td>Lets students compare surface lot imperviousness (34,744 cf runoff) against 1st-floor podium parking ($35k–$50k/stall CapEx, less retail space, lower stormwater volume).</td>
+          </tr>
+          <tr>
+            <td><strong>18-Month Lease-Up &amp; Construction Draw Schedule</strong></td>
+            <td><span class="badge badge-med">Medium</span></td>
+            <td>Models negative cash flow during construction and initial lease-up before stabilization, computing true levered IRR and Net Present Value (NPV).</td>
+          </tr>
+          <tr>
+            <td><strong>Coupled Structural Span Cost Feedback (15' vs. 39' Bays)</strong></td>
+            <td><span class="badge badge-high">High</span></td>
+            <td>Connects HG6's ENERCALC steel tonnage jump (W8×40 → W14×193) directly into the $69.8M CapEx slider so students see how architectural column grids move financial feasibility.</td>
+          </tr>
+          <tr>
+            <td><strong>SEPTA Transit-Oriented Parking Variance Slider</strong></td>
+            <td><span class="badge badge-high">High</span></td>
+            <td>Allows testing a Township-approved parking reduction (e.g., 0.85 stalls/unit given 2,000 ft proximity to Spring Mill Station) to shrink impervious area and stormwater CapEx.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    Concept &amp; Faculty Direction: <strong>Drexel University SD CAEE-6 (Faculty Consultant)</strong>
+    · Simulation Modeling, UI &amp; Code: Google Antigravity (Gemini 4 Neon)
+    · License: MIT License (GitHub repo pending)
+    · <a href="index.html">Welcome</a> · <a href="simulator.html">Simulator</a> · <a href="credits.html">Credits &amp; Provenance</a>
+  </footer>
+</body>
+</html>
